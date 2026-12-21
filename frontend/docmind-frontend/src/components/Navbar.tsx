@@ -90,6 +90,12 @@ const Navbar: React.FC<NavbarProps> = ({ onUploadClick }) => {
             </button>
           ))}
         </div>
+        <button
+          onClick={() => navigate('/exam-prep')}
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-all cursor-pointer"
+        >
+          <span>Exam Prep</span>
+        </button>
         {user?.role === 'ADMIN' && (
           <button
             onClick={() => navigate('/admin')}

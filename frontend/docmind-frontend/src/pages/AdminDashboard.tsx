@@ -217,6 +217,12 @@ const AdminDashboard: React.FC = () => {
             <Users className="w-3.5 h-3.5" />
             Manage Users &amp; Chats
           </button>
+          <button
+            onClick={() => navigate('/admin/exam-activity')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer"
+          >
+            Exam Activity
+          </button>
         </div>
 
         <div className="flex items-center gap-3">
