@@ -977,31 +977,46 @@ const ExamPrepPage: React.FC = () => {
               </form>
 
               <div className="space-y-4">
-                {plans.map((p) => (
-                  <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                    <div className="flex justify-between">
-                      <h3 className="font-semibold text-white">{p.title} ({p.subject})</h3>
-                      <span className="text-xs text-slate-400">Exam: {p.examDate}</span>
-                    </div>
-                    <div className="space-y-2">
-                      {(p.tasks || []).map((t: any) => (
-                        <label key={t.id} className="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={t.completed}
-                            onChange={async (e) => {
-                              await examPrepApi.toggleStudyTask(t.id, e.target.checked);
-                              loadTabData('planner');
-                            }}
-                          />
-                          <span className={t.completed ? 'line-through text-slate-500' : ''}>
-                            {t.chapter}: {t.topic}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
+                {plans.filter(Boolean).length === 0 ? (
+                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
+                    No study plans yet. Fill in Subject above, Plan Title, Exam Date, and Topic, then click Create Plan.
                   </div>
-                ))}
+                ) : (
+                  plans.filter(Boolean).map((p) => (
+                    <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                      <div className="flex justify-between">
+                        <h3 className="font-semibold text-white">{p.title} ({p.subject})</h3>
+                        <span className="text-xs text-slate-400">Exam: {p.examDate}</span>
+                      </div>
+                      <div className="space-y-2">
+                        {(p.tasks || []).length === 0 ? (
+                          <p className="text-xs text-slate-500">No tasks added to this plan.</p>
+                        ) : (
+                          (p.tasks || []).map((t: any) => (
+                            <label key={t.id} className="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={!!t.completed}
+                                onChange={async (e) => {
+                                  const checked = e.target.checked;
+                                  try {
+                                    await examPrepApi.toggleStudyTask(t.id, checked);
+                                    loadTabData('planner');
+                                  } catch {
+                                    toast.error('Failed to update task');
+                                  }
+                                }}
+                              />
+                              <span className={t.completed ? 'line-through text-slate-500' : ''}>
+                                {t.chapter}: {t.topic}
+                              </span>
+                            </label>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}
