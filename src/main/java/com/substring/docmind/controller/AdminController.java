@@ -96,14 +96,18 @@ public class AdminController {
 
                 """ + ctx;
 
-        String answer = chatClientBuilder.build()
-                .prompt()
-                .system(systemPrompt)
-                .user(question)
-                .call()
-                .content();
+        try {
+            String answer = chatClientBuilder.build()
+                    .prompt()
+                    .system(systemPrompt)
+                    .user(question)
+                    .call()
+                    .content();
 
-        return ResponseEntity.ok(Map.of("answer", answer != null ? answer : "No response generated."));
+            return ResponseEntity.ok(Map.of("answer", answer != null ? answer : "No response generated."));
+        } catch (Exception e) {
+            return ResponseEntity.ok(Map.of("answer", "System AI Error: " + e.getMessage()));
+        }
     }
 
     @GetMapping("/stats")
