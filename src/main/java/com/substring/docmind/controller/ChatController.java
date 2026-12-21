@@ -2,7 +2,11 @@ package com.substring.docmind.controller;
 
 import com.substring.docmind.dto.*;
 import com.substring.docmind.entity.User;
+import com.substring.docmind.repository.ChatMessageRepository;
+import com.substring.docmind.repository.ConversationRepository;
+import com.substring.docmind.service.CustomUserDetail;
 import com.substring.docmind.service.RagService;
+import org.springframework.transaction.annotation.Transactional;
 import io.micrometer.core.instrument.search.Search;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,6 +31,22 @@ public class ChatController {
 
 
     private final RagService ragService;
+    private final ConversationRepository conversationRepository;
+    private final ChatMessageRepository chatMessageRepository;
+
+    @DeleteMapping("/conversations/{conversationId}")
+    @Transactional
+    public ResponseEntity<Void> deleteConversation(
+            @PathVariable String conversationId,
+            Authentication authentication
+    ) {
+        User user = ((CustomUserDetail) authentication.getPrincipal()).getUser();
+        conversationRepository.findByIdAndUser(conversationId, user).ifPresent(conv -> {
+            chatMessageRepository.deleteByConversation_Id(conversationId);
+            conversationRepository.delete(conv);
+        });
+        return ResponseEntity.noContent().build();
+    }
 
 
     @PostMapping("/query")

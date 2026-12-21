@@ -1,5 +1,6 @@
 // TODO(backend): replace with real endpoint
 import type { Conversation, ConversationMessage } from '../types';
+import { api } from './api';
 
 const getConversationsKey = (userId: string) => `docmind:${userId}:conversations`;
 const getMessagesKey = (userId: string, conversationId: string) => `docmind:${userId}:messages:${conversationId}`;
@@ -59,6 +60,7 @@ export const conversationApi = {
       const updated = current.filter((c) => c.id !== conversationId);
       localStorage.setItem(getConversationsKey(userId), JSON.stringify(updated));
       localStorage.removeItem(getMessagesKey(userId, conversationId));
+      await api.delete(`/chat/conversations/${conversationId}`).catch(() => {});
     } catch (err) {
       console.error('Failed to remove conversation from localStorage', err);
     }

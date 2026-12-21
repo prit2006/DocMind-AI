@@ -112,8 +112,11 @@ public class AdminController {
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Long>> getStats() {
+        long nonAdminUsers = userRepository.findAll().stream()
+                .filter(u -> u.getRole() != Role.ADMIN)
+                .count();
         return ResponseEntity.ok(Map.of(
-                "totalUsers", userRepository.count(),
+                "totalUsers", nonAdminUsers,
                 "totalConversations", conversationRepository.count(),
                 "totalDocuments", documentMetadataRepo.count()
         ));
