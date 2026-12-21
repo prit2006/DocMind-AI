@@ -1183,30 +1183,44 @@ const ExamPrepPage: React.FC = () => {
               </div>
               <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                 <h3 className="font-semibold text-white">Recent Activity</h3>
-                {activities.map((a) => (
-                  <div key={a.id} className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-indigo-400" />
-                      <span>{a.activityTitle}</span>
+                {activities.filter(Boolean).length === 0 ? (
+                  <p className="text-sm text-slate-400">No activities recorded yet. Start by generating exam prep, quizzes, or flashcards!</p>
+                ) : (
+                  activities.filter(Boolean).map((a) => (
+                    <div key={a.id} className="flex justify-between items-center text-sm border-b border-slate-800 pb-2">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-indigo-400 flex-shrink-0" />
+                        <div>
+                          <span className="text-white">{a.activityTitle}</span>
+                          <div className="text-xs text-slate-400">
+                            {a.subject ? `${a.subject} • ` : ''}{a.status}
+                            {a.score != null ? ` • Score: ${a.score}%` : ''}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!confirmDelete()) return;
+                            try {
+                              await examPrepApi.deleteActivity(a.id);
+                              await loadTabData('activity');
+                              toast.success('Deleted');
+                            } catch {
+                              toast.error('Failed to delete activity');
+                            }
+                          }}
+                          className="p-1 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</span>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          if (!confirmDelete()) return;
-                          await examPrepApi.deleteActivity(a.id);
-                          setActivities((prev) => prev.filter((item) => item.id !== a.id));
-                          toast.success('Deleted');
-                        }}
-                        className="p-1 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
-                        title="Delete"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           )}
