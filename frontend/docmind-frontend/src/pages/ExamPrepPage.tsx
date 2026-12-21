@@ -842,9 +842,8 @@ const ExamPrepPage: React.FC = () => {
                         if (!currentCard) return;
                         try {
                           await examPrepApi.updateFlashcardProgress(currentCard.id, false);
-                          toast.success('Marked for review');
                         } catch {
-                          toast.error('Failed to save progress');
+                          // ignore error silently
                         }
                         setFlipped(false);
                         setCardIndex((i) => (i + 1) % activeDeck.cards.length);
@@ -860,9 +859,8 @@ const ExamPrepPage: React.FC = () => {
                         if (!currentCard) return;
                         try {
                           await examPrepApi.updateFlashcardProgress(currentCard.id, true);
-                          toast.success('Marked as known!');
                         } catch {
-                          toast.error('Failed to save progress');
+                          // ignore error silently
                         }
                         setFlipped(false);
                         setCardIndex((i) => (i + 1) % activeDeck.cards.length);
