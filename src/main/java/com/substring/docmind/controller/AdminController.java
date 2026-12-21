@@ -11,6 +11,7 @@ import com.substring.docmind.repository.ConversationRepository;
 import com.substring.docmind.repository.DocumentMetadataRepo;
 import com.substring.docmind.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,78 @@ public class AdminController {
     private final ConversationRepository conversationRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final DocumentMetadataRepo documentMetadataRepo;
+    private final ChatClient chatClient;
+
+    @PostMapping("/chat")
+    public ResponseEntity<Map<String, String>> adminChat(@RequestBody Map<String, String> body) {
+        String question = body.getOrDefault("question", "").trim();
+        if (question.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("answer", "Please provide a system-related question."));
+        }
+
+        List<User> allUsers = userRepository.findAll();
+        List<Conversation> allConversations = conversationRepository.findAll();
+        List<DocumentMetadata> allDocuments = documentMetadataRepo.findAllByOrderByCreatedAtDesc();
+
+        StringBuilder ctx = new StringBuilder();
+        ctx.append("=== DOCMIND AI SYSTEM DATABASE SNAPSHOT ===\n");
+        ctx.append("Total Users: ").append(allUsers.size()).append("\n");
+        ctx.append("Total Conversations: ").append(allConversations.size()).append("\n");
+        ctx.append("Total Documents: ").append(allDocuments.size()).append("\n\n");
+
+        ctx.append("--- USERS ---\n");
+        for (User u : allUsers) {
+            long convCount = allConversations.stream()
+                    .filter(c -> c.getUser() != null && c.getUser().getId().equals(u.getId()))
+                    .count();
+            long docCount = allDocuments.stream()
+                    .filter(d -> d.getUser() != null && d.getUser().getId().equals(u.getId()))
+                    .count();
+            ctx.append("- ID: ").append(u.getId())
+               .append(" | Username: ").append(u.getUsername())
+               .append(" | Email: ").append(u.getEmail())
+               .append(" | Role: ").append(u.getRole())
+               .append(" | Conversations: ").append(convCount)
+               .append(" | Documents: ").append(docCount).append("\n");
+        }
+
+        ctx.append("\n--- CONVERSATIONS ---\n");
+        for (Conversation c : allConversations) {
+            String owner = c.getUser() != null ? c.getUser().getUsername() : "Unknown";
+            int msgCount = chatMessageRepository.findByConversation_IdOrderByCreatedAtAsc(c.getId()).size();
+            ctx.append("- ID: ").append(c.getId())
+               .append(" | Title: ").append(c.getTitle())
+               .append(" | User: ").append(owner)
+               .append(" | Messages: ").append(msgCount)
+               .append(" | Updated: ").append(c.getUpdatedAt()).append("\n");
+        }
+
+        ctx.append("\n--- DOCUMENTS ---\n");
+        for (DocumentMetadata d : allDocuments) {
+            String owner = d.getUser() != null ? d.getUser().getUsername() : "Unknown";
+            ctx.append("- File: ").append(d.getFilename())
+               .append(" | Owner: ").append(owner)
+               .append(" | Status: ").append(d.getStatus())
+               .append(" | Created: ").append(d.getCreatedAt()).append("\n");
+        }
+
+        String systemPrompt = """
+                You are the DocMind AI System Administrator Assistant.
+                STRICT RULES:
+                1. You MUST ONLY answer questions related to the DocMind AI system, its users, their conversations/chats, uploaded documents, and system statistics using the live database snapshot provided below.
+                2. If the user asks about ANY other topic (general knowledge, coding help, math, weather, personal questions, or anything unrelated to DocMind AI system administration), you MUST politely refuse and state: "I am the DocMind AI System Assistant and can only answer questions about DocMind AI users, chats, documents, and system status."
+                3. Format your responses clearly using Markdown (tables, bullet points, bold text).
+
+                """ + ctx;
+
+        String answer = chatClient.prompt()
+                .system(systemPrompt)
+                .user(question)
+                .call()
+                .content();
+
+        return ResponseEntity.ok(Map.of("answer", answer != null ? answer : "No response generated."));
+    }
 
     @GetMapping("/stats")
     public ResponseEntity<Map<String, Long>> getStats() {
