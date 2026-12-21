@@ -15,6 +15,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/AdminDashboard';
+import ExamPrepPage from './pages/ExamPrepPage';
+import AdminExamActivityPage from './pages/AdminExamActivityPage';
 
 const Dashboard: React.FC = () => {
   const { activeTab, fetchDocuments } = useDocumentStore();
@@ -70,7 +72,9 @@ const App: React.FC = () => {
         {/* Protected Application Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<HomeRoute />} />
+          <Route path="/exam-prep" element={<ExamPrepPage />} />
           <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/exam-activity" element={<AdminExamActivityPage />} />
           <Route path="/*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
