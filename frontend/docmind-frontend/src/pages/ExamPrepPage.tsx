@@ -664,11 +664,11 @@ const ExamPrepPage: React.FC = () => {
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {quizzes.map((qz) => (
+                {quizzes.filter(Boolean).map((qz) => (
                   <div key={qz.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex justify-between items-center">
                     <div>
-                      <h4 className="font-medium text-white">{qz.title}</h4>
-                      <p className="text-xs text-slate-400">{qz.subject} • {qz.totalQuestions} Qs • {qz.difficulty}</p>
+                      <h4 className="font-medium text-white">{qz?.title || 'Untitled Quiz'}</h4>
+                      <p className="text-xs text-slate-400">{qz?.subject} • {qz?.totalQuestions ?? 0} Qs • {qz?.difficulty}</p>
                     </div>
                     <button
                       onClick={() => { setActiveQuiz(qz); setQuizIndex(0); setQuizAnswers({}); setQuizResult(null); }}
