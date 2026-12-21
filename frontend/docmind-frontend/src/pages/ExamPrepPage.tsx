@@ -836,22 +836,38 @@ const ExamPrepPage: React.FC = () => {
                   </div>
                   <div className="flex justify-center gap-4">
                     <button
+                      type="button"
                       onClick={async () => {
-                        await examPrepApi.updateFlashcardProgress(activeDeck.cards[cardIndex].id, false);
+                        const currentCard = activeDeck.cards[cardIndex];
+                        if (!currentCard) return;
+                        try {
+                          await examPrepApi.updateFlashcardProgress(currentCard.id, false);
+                          toast.success('Marked for review');
+                        } catch {
+                          toast.error('Failed to save progress');
+                        }
                         setFlipped(false);
                         setCardIndex((i) => (i + 1) % activeDeck.cards.length);
                       }}
-                      className="px-4 py-2 rounded-xl bg-amber-600/20 border border-amber-500/40 text-amber-300 text-sm"
+                      className="px-4 py-2 rounded-xl bg-amber-600/20 border border-amber-500/40 text-amber-300 text-sm cursor-pointer"
                     >
                       Don't Know
                     </button>
                     <button
+                      type="button"
                       onClick={async () => {
-                        await examPrepApi.updateFlashcardProgress(activeDeck.cards[cardIndex].id, true);
+                        const currentCard = activeDeck.cards[cardIndex];
+                        if (!currentCard) return;
+                        try {
+                          await examPrepApi.updateFlashcardProgress(currentCard.id, true);
+                          toast.success('Marked as known!');
+                        } catch {
+                          toast.error('Failed to save progress');
+                        }
                         setFlipped(false);
                         setCardIndex((i) => (i + 1) % activeDeck.cards.length);
                       }}
-                      className="px-4 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-sm"
+                      className="px-4 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-sm cursor-pointer"
                     >
                       Know
                     </button>
@@ -860,15 +876,16 @@ const ExamPrepPage: React.FC = () => {
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {decks.map((dk) => (
+                {decks.filter(Boolean).map((dk) => (
                   <div key={dk.id} className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex justify-between items-center">
                     <div>
-                      <h4 className="font-medium text-white">{dk.title}</h4>
-                      <p className="text-xs text-slate-400">{dk.cards?.length || 0} cards</p>
+                      <h4 className="font-medium text-white">{dk?.title || 'Flashcard Deck'}</h4>
+                      <p className="text-xs text-slate-400">{dk?.cards?.length || 0} cards</p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => { setActiveDeck(dk); setCardIndex(0); setFlipped(false); }}
-                      className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium"
+                      className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium cursor-pointer"
                     >
                       Study
                     </button>
