@@ -7,6 +7,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -171,5 +174,86 @@ public class ProjectStorageService {
         } catch (IOException e) {
             log.warn("Failed to walk directory for deletion {}: {}", dir, e.getMessage());
         }
+    }
+
+    public record GitHubImportResult(Path extractedDir, String repoName, long sizeBytes) {}
+
+    public GitHubImportResult storeAndExtractFromGitHub(String githubUrl, Long userId) {
+        if (githubUrl == null || githubUrl.isBlank()) {
+            throw new IllegalArgumentException("GitHub URL is required");
+        }
+        URI uri = URI.create(githubUrl.trim());
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || !"github.com".equalsIgnoreCase(uri.getHost())) {
+            throw new IllegalArgumentException("Only https://github.com/<owner>/<repo> URLs are supported");
+        }
+
+        String path = uri.getPath().replaceAll("^/+|/+$", "");
+        if (path.endsWith(".git")) {
+            path = path.substring(0, path.length() - 4);
+        }
+        String[] parts = path.split("/");
+        if (parts.length < 2) {
+            throw new IllegalArgumentException("Invalid GitHub repository URL. Expected https://github.com/<owner>/<repo>");
+        }
+        String owner = parts[0];
+        String repo = parts[1];
+
+        String folderName = "user-" + userId + "-" + UUID.randomUUID();
+        Path targetDir = baseStorageDir.resolve(folderName).normalize();
+        if (!targetDir.startsWith(baseStorageDir)) {
+            throw new SecurityException("Invalid target directory path");
+        }
+
+        try {
+            Files.createDirectories(targetDir);
+            String mainZipUrl = "https://github.com/" + owner + "/" + repo + "/archive/refs/heads/main.zip";
+            String masterZipUrl = "https://github.com/" + owner + "/" + repo + "/archive/refs/heads/master.zip";
+
+            long sizeBytes = downloadAndExtract(mainZipUrl, targetDir);
+            if (sizeBytes < 0) {
+                sizeBytes = downloadAndExtract(masterZipUrl, targetDir);
+            }
+            if (sizeBytes < 0) {
+                throw new IllegalArgumentException("Could not download repository archive (checked main and master branches). Ensure the repository is public.");
+            }
+            return new GitHubImportResult(targetDir, repo, sizeBytes);
+        } catch (IOException e) {
+            deleteDirectoryQuietly(targetDir);
+            throw new IllegalArgumentException("Failed to import GitHub repository: " + e.getMessage(), e);
+        } catch (RuntimeException e) {
+            deleteDirectoryQuietly(targetDir);
+            throw e;
+        }
+    }
+
+    private long downloadAndExtract(String zipUrl, Path targetDir) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(zipUrl).openConnection();
+        conn.setInstanceFollowRedirects(true);
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(30000);
+        conn.setRequestProperty("User-Agent", "DocMind-AI-Visualizer");
+
+        int status = conn.getResponseCode();
+        if (status == HttpURLConnection.HTTP_NOT_FOUND) {
+            conn.disconnect();
+            return -1;
+        }
+        if (status != HttpURLConnection.HTTP_OK) {
+            conn.disconnect();
+            throw new IOException("GitHub returned HTTP " + status);
+        }
+
+        long contentLength = conn.getContentLengthLong();
+        if (contentLength > MAX_ZIP_SIZE_BYTES) {
+            conn.disconnect();
+            throw new IllegalArgumentException("Repository archive exceeds maximum allowed size of 50 MB");
+        }
+
+        try (InputStream in = conn.getInputStream()) {
+            extractSafely(in, targetDir);
+        } finally {
+            conn.disconnect();
+        }
+        return contentLength > 0 ? contentLength : 0L;
     }
 }

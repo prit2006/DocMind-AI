@@ -65,6 +65,26 @@ public class ProjectVisualizerController {
                 .build());
     }
 
+    @PostMapping("/import-github")
+    @Operation(summary = "Import a public GitHub repository by URL")
+    public ResponseEntity<ApiResponse<CodeProjectDto>> importFromGitHub(
+            @RequestBody java.util.Map<String, String> body,
+            Authentication authentication
+    ) {
+        CodeProjectDto dto = projectManagementService.importFromGitHub(
+                body.get("githubUrl"),
+                body.get("projectName"),
+                body.get("description"),
+                getUsername(authentication)
+        );
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.<CodeProjectDto>builder()
+                .success(true)
+                .message("GitHub repository imported successfully")
+                .data(dto)
+                .timestamp(LocalDateTime.now())
+                .build());
+    }
+
     @GetMapping
     @Operation(summary = "Get current user's projects and dashboard stats")
     public ResponseEntity<ApiResponse<ProjectDashboardDto>> getProjects(Authentication authentication) {

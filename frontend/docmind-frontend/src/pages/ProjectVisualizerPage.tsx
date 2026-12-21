@@ -31,6 +31,8 @@ const ProjectVisualizerPage: React.FC = () => {
 
   // Upload modal state
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [uploadMode, setUploadMode] = useState<'zip' | 'github'>('zip');
+  const [githubUrl, setGithubUrl] = useState('');
   const [projectName, setProjectName] = useState('');
   const [description, setDescription] = useState('');
   const [zipFile, setZipFile] = useState<File | null>(null);
@@ -55,6 +57,28 @@ const ProjectVisualizerPage: React.FC = () => {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (uploadMode === 'github') {
+      if (!githubUrl.trim()) {
+        toast.error('Please paste a GitHub repository URL');
+        return;
+      }
+      try {
+        setUploading(true);
+        await projectVisualizerApi.importFromGitHub(githubUrl.trim(), projectName.trim() || undefined, description.trim() || undefined);
+        toast.success('GitHub repository imported!');
+        setIsUploadOpen(false);
+        setGithubUrl('');
+        setProjectName('');
+        setDescription('');
+        loadDashboard();
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || 'GitHub import failed');
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+
     if (!zipFile || !projectName.trim()) {
       toast.error('Please provide a project name and a .zip file');
       return;
@@ -334,7 +358,7 @@ const ProjectVisualizerPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="bg-[#111827] border border-slate-800 rounded-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-white">Upload Project ZIP</h2>
+              <h2 className="text-base font-bold text-white">Add Project</h2>
               <button
                 onClick={() => setIsUploadOpen(false)}
                 className="p-1 text-slate-400 hover:text-white cursor-pointer"
@@ -342,12 +366,49 @@ const ProjectVisualizerPage: React.FC = () => {
                 <X className="w-4 h-4" />
               </button>
             </div>
+
+            <div className="flex gap-2 mb-4 bg-[#0f172a] p-1 rounded-xl border border-slate-800">
+              <button
+                type="button"
+                onClick={() => setUploadMode('zip')}
+                className={`flex-1 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+                  uploadMode === 'zip' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Upload ZIP
+              </button>
+              <button
+                type="button"
+                onClick={() => setUploadMode('github')}
+                className={`flex-1 py-1.5 text-xs font-medium rounded-lg cursor-pointer ${
+                  uploadMode === 'github' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                GitHub URL
+              </button>
+            </div>
+
             <form onSubmit={handleUpload} className="space-y-4">
+              {uploadMode === 'github' && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">GitHub Repository URL *</label>
+                  <input
+                    type="url"
+                    required
+                    value={githubUrl}
+                    onChange={(e) => setGithubUrl(e.target.value)}
+                    placeholder="https://github.com/owner/repository"
+                    className="w-full px-3 py-2 text-xs bg-[#0f172a] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              )}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Project Name *</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1">
+                  Project Name {uploadMode === 'zip' ? '*' : '(optional)'}
+                </label>
                 <input
                   type="text"
-                  required
+                  required={uploadMode === 'zip'}
                   value={projectName}
                   onChange={(e) => setProjectName(e.target.value)}
                   placeholder="e.g., DocMind Backend"
@@ -364,16 +425,18 @@ const ProjectVisualizerPage: React.FC = () => {
                   className="w-full px-3 py-2 text-xs bg-[#0f172a] border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Project Archive (.zip) *</label>
-                <input
-                  type="file"
-                  accept=".zip"
-                  required
-                  onChange={(e) => setZipFile(e.target.files?.[0] || null)}
-                  className="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-xs file:cursor-pointer"
-                />
-              </div>
+              {uploadMode === 'zip' && (
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Project Archive (.zip) *</label>
+                  <input
+                    type="file"
+                    accept=".zip"
+                    required
+                    onChange={(e) => setZipFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:text-xs file:cursor-pointer"
+                  />
+                </div>
+              )}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

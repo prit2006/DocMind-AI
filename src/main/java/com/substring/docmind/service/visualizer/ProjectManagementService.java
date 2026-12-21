@@ -80,6 +80,35 @@ public class ProjectManagementService {
         return toDto(saved);
     }
 
+    @Transactional
+    public CodeProjectDto importFromGitHub(String githubUrl, String projectName, String description, String username) {
+        User user = getUserByUsername(username);
+        var result = storageService.storeAndExtractFromGitHub(githubUrl, user.getId());
+        String finalName = (projectName != null && !projectName.isBlank()) ? projectName.trim() : result.repoName();
+
+        CodeProject project = CodeProject.builder()
+                .user(user)
+                .name(finalName)
+                .description(description != null && !description.isBlank() ? description : "Imported from " + githubUrl)
+                .originalFileName(result.repoName() + ".zip")
+                .fileSizeBytes(result.sizeBytes())
+                .storagePath(result.extractedDir().toString())
+                .status(ProjectStatus.UPLOADED)
+                .build();
+
+        CodeProject saved = projectRepository.save(project);
+
+        activityRepository.save(ProjectAnalysisActivity.builder()
+                .user(user)
+                .projectId(saved.getId())
+                .projectName(saved.getName())
+                .actionType("PROJECT_IMPORTED_GITHUB")
+                .details("Imported from " + githubUrl)
+                .build());
+
+        return toDto(saved);
+    }
+
     @Transactional(readOnly = true)
     public ProjectDashboardDto getUserDashboard(String username) {
         User user = getUserByUsername(username);

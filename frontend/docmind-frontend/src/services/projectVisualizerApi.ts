@@ -28,6 +28,19 @@ export const projectVisualizerApi = {
     return data;
   },
 
+  importFromGitHub: async (
+    githubUrl: string,
+    projectName?: string,
+    description?: string
+  ): Promise<ApiResponse<CodeProject>> => {
+    const { data } = await api.post<ApiResponse<CodeProject>>('/projects/import-github', {
+      githubUrl,
+      projectName,
+      description,
+    });
+    return data;
+  },
+
   getDashboard: async (): Promise<ApiResponse<ProjectDashboard>> => {
     const { data } = await api.get<ApiResponse<ProjectDashboard>>('/projects');
     return data;
