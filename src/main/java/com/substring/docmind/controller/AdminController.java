@@ -34,6 +34,7 @@ public class AdminController {
     private final ChatClient chatClient;
 
     @PostMapping("/chat")
+    @Transactional(readOnly = true)
     public ResponseEntity<Map<String, String>> adminChat(@RequestBody Map<String, String> body) {
         String question = body.getOrDefault("question", "").trim();
         if (question.isEmpty()) {
