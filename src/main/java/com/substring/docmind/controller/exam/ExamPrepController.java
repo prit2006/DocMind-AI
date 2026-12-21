@@ -372,15 +372,23 @@ public class ExamPrepController {
         return ok("Revision note deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/quizzes/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteQuiz(@PathVariable Long id, Authentication auth) {
-        quizRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(quizRepository::delete);
+        quizRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(q -> {
+            quizAttemptRepository.deleteByQuizId(q.getId());
+            quizRepository.delete(q);
+        });
         return ok("Quiz deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/mock-tests/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMockTest(@PathVariable Long id, Authentication auth) {
-        mockTestRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(mockTestRepository::delete);
+        mockTestRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(mt -> {
+            mockTestAttemptRepository.deleteByMockTestId(mt.getId());
+            mockTestRepository.delete(mt);
+        });
         return ok("Mock test deleted", null);
     }
 
