@@ -291,14 +291,22 @@ public class ProjectAnalysisService {
             String search
     ) {
         List<CodeFunction> allFunctions = functionRepository.findByProjectId(project.getId());
-        List<CodeFunction> filteredFunctions = functionRepository.findFilteredByProjectId(
-                project.getId(),
-                blankToNull(language),
-                blankToNull(filePath),
-                blankToNull(className),
-                blankToNull(packageName),
-                blankToNull(search)
-        );
+        String langFilter = blankToNull(language);
+        String fileFilter = blankToNull(filePath);
+        String classFilter = blankToNull(className);
+        String pkgFilter = blankToNull(packageName);
+        String searchFilter = blankToNull(search);
+
+        List<CodeFunction> filteredFunctions = allFunctions.stream()
+                .filter(f -> langFilter == null || (f.getLanguage() != null && f.getLanguage().equalsIgnoreCase(langFilter)))
+                .filter(f -> fileFilter == null || fileFilter.equals(f.getFilePath()))
+                .filter(f -> classFilter == null || classFilter.equals(f.getClassName()))
+                .filter(f -> pkgFilter == null || pkgFilter.equals(f.getPackageName()))
+                .filter(f -> searchFilter == null
+                        || f.getName().toLowerCase().contains(searchFilter.toLowerCase())
+                        || (f.getClassName() != null && f.getClassName().toLowerCase().contains(searchFilter.toLowerCase())))
+                .sorted(Comparator.comparing(CodeFunction::getFilePath).thenComparingInt(CodeFunction::getLineNumber))
+                .toList();
 
         Set<Long> visibleNodeIds = filteredFunctions.stream()
                 .map(CodeFunction::getId)
