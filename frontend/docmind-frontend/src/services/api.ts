@@ -10,7 +10,7 @@ import type {
 } from '../types';
 import { useAuthStore } from '../store/authStore';
 
-const api = axios.create({
+export const api = axios.create({
   baseURL: '/api/v1',
   headers: {
     'Content-Type': 'application/json',

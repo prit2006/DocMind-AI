@@ -14,6 +14,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import AdminDashboard from './pages/AdminDashboard';
 
 const Dashboard: React.FC = () => {
   const { activeTab, fetchDocuments } = useDocumentStore();
@@ -61,6 +62,7 @@ const App: React.FC = () => {
         {/* Protected Application Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

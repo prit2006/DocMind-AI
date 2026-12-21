@@ -72,24 +72,33 @@ const Navbar: React.FC<NavbarProps> = ({ onUploadClick }) => {
       </div>
 
       {/* Center: tab navigation */}
-      <nav className="flex-1 flex items-center justify-center">
+      <nav className="flex-1 flex items-center justify-center gap-2">
         <div className="flex items-center gap-1 bg-[#1e293b] border border-[#334155] rounded-xl p-1">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
               className={clsx(
-                'flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 cursor-pointer',
+                'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer',
                 activeTab === id
-                  ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/40'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-[#334155]/50'
               )}
             >
               <Icon className="w-3.5 h-3.5" />
-              <span className="hidden sm:block">{label}</span>
+              <span>{label}</span>
             </button>
           ))}
         </div>
+        {user?.role === 'ADMIN' && (
+          <button
+            onClick={() => navigate('/admin')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition-all cursor-pointer"
+          >
+            <Shield className="w-3.5 h-3.5" />
+            <span>Admin</span>
+          </button>
+        )}
       </nav>
 
       {/* Right: document context + upload + user menu */}
