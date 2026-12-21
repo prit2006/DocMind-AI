@@ -46,7 +46,7 @@ public class SecurityConfig {
                                                 "/swagger-ui/**",
                                                 "/swagger-ui.html").permitAll()
                                         .requestMatchers("/api/v1/admin/**").hasRole(Role.ADMIN.toString())
-                                        .requestMatchers("/api/v1/**").hasRole(Role.USER.toString())
+                                        .requestMatchers("/api/v1/**").hasAnyRole(Role.USER.toString(), Role.ADMIN.toString())
                                         .anyRequest().authenticated()
                 )
                 .addFilterAfter(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
