@@ -50,25 +50,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        const currentUser = get().user;
-        if (currentUser?.id) {
-          conversationApi.clearUserData(currentUser.id);
-        }
-        // Also clear any docmind:* keys in localStorage
-        try {
-          const keysToRemove: string[] = [];
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && (key.startsWith('docmind:') || key.startsWith('docmind-chats-') || key.startsWith('docmind-pref-'))) {
-              keysToRemove.push(key);
-            }
-          }
-          keysToRemove.forEach((k) => localStorage.removeItem(k));
-        } catch (e) {
-          console.error('Error clearing localStorage on logout', e);
-        }
-
-        // Reset stores
+        // Reset in-memory stores (keep persisted per-user chats in localStorage)
         useDocumentStore.getState().reset();
         useConversationStore.getState().reset();
 
