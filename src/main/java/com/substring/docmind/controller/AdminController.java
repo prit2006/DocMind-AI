@@ -31,7 +31,7 @@ public class AdminController {
     private final ConversationRepository conversationRepository;
     private final ChatMessageRepository chatMessageRepository;
     private final DocumentMetadataRepo documentMetadataRepo;
-    private final ChatClient chatClient;
+    private final ChatClient.Builder chatClientBuilder;
 
     @PostMapping("/chat")
     @Transactional(readOnly = true)
@@ -96,7 +96,8 @@ public class AdminController {
 
                 """ + ctx;
 
-        String answer = chatClient.prompt()
+        String answer = chatClientBuilder.build()
+                .prompt()
                 .system(systemPrompt)
                 .user(question)
                 .call()
