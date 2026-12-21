@@ -15,12 +15,18 @@ import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.ui.ModelMap;
 
 @Slf4j
 @Configuration
 public class ProjectConfig {
 
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        return new ObjectMapper();
+    }
 
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder, ChatMemory memory) {
