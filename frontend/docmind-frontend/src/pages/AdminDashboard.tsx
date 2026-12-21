@@ -223,6 +223,12 @@ const AdminDashboard: React.FC = () => {
           >
             Exam Activity
           </button>
+          <button
+            onClick={() => navigate('/admin/project-analytics')}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 cursor-pointer"
+          >
+            Project Analytics
+          </button>
         </div>
 
         <div className="flex items-center gap-3">
