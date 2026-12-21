@@ -66,7 +66,8 @@ export const useConversationStore = create<ConversationState>((set, get) => ({
 
       // If active conversation has no messages and chats exist, optionally we can keep or load
       const currentActiveId = get().activeConversationId;
-      if (chats.length > 0 && (!currentActiveId || currentActiveId === initialConversationId)) {
+      const activeExists = chats.some((c) => c.id === currentActiveId);
+      if (chats.length > 0 && (!currentActiveId || !activeExists)) {
         const firstChat = chats[0];
         set({ activeConversationId: firstChat.id });
         const msgs = await conversationApi.getMessages(userId, firstChat.id);
