@@ -1,6 +1,7 @@
 package com.substring.docmind.config;
 
 import com.substring.docmind.entity.Role;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -40,6 +41,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth ->
                                 auth
+                                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                                         .requestMatchers(
                                                 "/api/v1/auth/**",
                                                 "/v3/api-docs/**",
