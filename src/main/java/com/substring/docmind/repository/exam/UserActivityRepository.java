@@ -18,4 +18,5 @@ public interface UserActivityRepository extends JpaRepository<UserActivity, Long
     Optional<UserActivity> findByIdAndUser(Long id, User user);
     long countByUser(User user);
     Optional<UserActivity> findFirstByUserOrderByCreatedAtDesc(User user);
+    void deleteByUserAndActivityTypeInAndReferenceId(User user, List<String> activityTypes, Long referenceId);
 }

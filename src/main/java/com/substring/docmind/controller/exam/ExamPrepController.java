@@ -354,28 +354,45 @@ public class ExamPrepController {
     }
 
     // --- Delete Endpoints (User-Scoped) ---
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/sessions/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteSession(@PathVariable Long id, Authentication auth) {
-        sessionRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(sessionRepository::delete);
+        User user = currentUser(auth);
+        sessionRepository.findByIdAndUser(id, user).ifPresent(s -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("EXAM_PREP_GENERATED"), s.getId());
+            sessionRepository.delete(s);
+        });
         return ok("Session deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/important-questions/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteImportantQuestion(@PathVariable Long id, Authentication auth) {
-        questionRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(questionRepository::delete);
+        User user = currentUser(auth);
+        questionRepository.findByIdAndUser(id, user).ifPresent(q -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("IMPORTANT_QUESTIONS_GENERATED"), q.getId());
+            questionRepository.delete(q);
+        });
         return ok("Question deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/revision-notes/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteRevisionNote(@PathVariable Long id, Authentication auth) {
-        noteRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(noteRepository::delete);
+        User user = currentUser(auth);
+        noteRepository.findByIdAndUser(id, user).ifPresent(n -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("REVISION_NOTES_GENERATED"), n.getId());
+            noteRepository.delete(n);
+        });
         return ok("Revision note deleted", null);
     }
 
     @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/quizzes/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteQuiz(@PathVariable Long id, Authentication auth) {
-        quizRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(q -> {
+        User user = currentUser(auth);
+        quizRepository.findByIdAndUser(id, user).ifPresent(q -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("QUIZ_CREATED", "QUIZ_ATTEMPTED"), q.getId());
             quizAttemptRepository.deleteByQuizId(q.getId());
             quizRepository.delete(q);
         });
@@ -385,28 +402,45 @@ public class ExamPrepController {
     @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/mock-tests/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMockTest(@PathVariable Long id, Authentication auth) {
-        mockTestRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(mt -> {
+        User user = currentUser(auth);
+        mockTestRepository.findByIdAndUser(id, user).ifPresent(mt -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("MOCK_TEST_STARTED", "MOCK_TEST_COMPLETED", "MOCK_TEST_TIMED_OUT"), mt.getId());
             mockTestAttemptRepository.deleteByMockTestId(mt.getId());
             mockTestRepository.delete(mt);
         });
         return ok("Mock test deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/flashcards/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteFlashcardDeck(@PathVariable Long id, Authentication auth) {
-        flashcardDeckRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(flashcardDeckRepository::delete);
+        User user = currentUser(auth);
+        flashcardDeckRepository.findByIdAndUser(id, user).ifPresent(dk -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("FLASHCARDS_GENERATED", "FLASHCARDS_REVISED"), dk.getId());
+            flashcardDeckRepository.delete(dk);
+        });
         return ok("Flashcard deck deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/evaluations/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteEvaluation(@PathVariable Long id, Authentication auth) {
-        evaluationRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(evaluationRepository::delete);
+        User user = currentUser(auth);
+        evaluationRepository.findByIdAndUser(id, user).ifPresent(ev -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("ANSWER_EVALUATED"), ev.getId());
+            evaluationRepository.delete(ev);
+        });
         return ok("Evaluation deleted", null);
     }
 
+    @org.springframework.transaction.annotation.Transactional
     @DeleteMapping("/study-plans/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteStudyPlan(@PathVariable Long id, Authentication auth) {
-        studyPlanRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(studyPlanRepository::delete);
+        User user = currentUser(auth);
+        studyPlanRepository.findByIdAndUser(id, user).ifPresent(sp -> {
+            activityRepository.deleteByUserAndActivityTypeInAndReferenceId(user, List.of("STUDY_PLAN_CREATED"), sp.getId());
+            studyPlanRepository.delete(sp);
+        });
         return ok("Study plan deleted", null);
     }
 
