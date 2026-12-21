@@ -51,6 +51,25 @@ npm install
 npm run dev
 ```
 
+## AI Exam Preparation Module
+
+DocMind AI includes a full-stack **Exam Preparation Suite** (`/exam-prep`) and **Admin Exam Activity Management** (`/admin/exam-activity`):
+
+### Student Features (`/exam-prep`)
+- **AI Exam Prep**: Document-grounded study guides by subject, chapter, and difficulty with source references.
+- **Important Questions Generator**: 2, 4, 7, and 10-mark short/long-answer questions in simple English.
+- **Quick Revision & Last-Minute Revision**: Chapter/topic-wise notes with key takeaways, formulas, and checklists.
+- **AI Quiz Generator**: 4-option MCQs with one-question-at-a-time UI, explanations, and score tracking.
+- **Mock Test Engine**: Timed exam-style tests (MCQs + descriptive) with countdown timer, mark-for-review, and auto-submit on timeout.
+- **Flashcard Maker**: Flip-card UI with Know / Don't Know revision tracking.
+- **Answer Evaluator**: Evaluates written answers against document context with AI-based estimated marks and improvement suggestions.
+- **Study Planner**: Exam date, daily study targets, and chapter/topic task checklists.
+- **Weak Topic Detector**: Tracks topic accuracy across quizzes and mock tests (<60% weak vs. ≥60% strong).
+- **My Activity**: Personal activity history and performance summary.
+
+### Admin Features (`/admin/exam-activity`)
+- **Exam Activity Management**: Overview statistics, searchable student activity table, individual student detail modal, and subject/topic analytics.
+
 ## Project Structure
 
 ```
