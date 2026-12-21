@@ -24,6 +24,7 @@ public class ProjectStorageService {
     private static final long MAX_ZIP_SIZE_BYTES = 50L * 1024 * 1024; // 50 MB
     private static final long MAX_UNCOMPRESSED_SIZE_BYTES = 150L * 1024 * 1024; // 150 MB
     private static final int MAX_ENTRY_COUNT = 5000;
+    private static final int MAX_RAW_ENTRY_COUNT = 50000;
 
     private static final Set<String> IGNORED_DIRS = Set.of(
             "node_modules", "target", "build", "dist", ".git", ".idea",
@@ -86,20 +87,26 @@ public class ProjectStorageService {
     private void extractSafely(InputStream inputStream, Path targetDir) throws IOException {
         long totalUncompressed = 0;
         int entryCount = 0;
+        int rawEntryCount = 0;
         byte[] buffer = new byte[8192];
 
         try (ZipInputStream zis = new ZipInputStream(inputStream)) {
             ZipEntry entry;
             while ((entry = zis.getNextEntry()) != null) {
-                entryCount++;
-                if (entryCount > MAX_ENTRY_COUNT) {
-                    throw new IllegalArgumentException("ZIP archive exceeds maximum allowed file count (" + MAX_ENTRY_COUNT + ")");
+                rawEntryCount++;
+                if (rawEntryCount > MAX_RAW_ENTRY_COUNT) {
+                    throw new IllegalArgumentException("ZIP archive exceeds maximum allowed total entries (" + MAX_RAW_ENTRY_COUNT + ")");
                 }
 
                 String entryName = entry.getName().replace('\\', '/');
                 if (shouldIgnore(entryName)) {
                     zis.closeEntry();
                     continue;
+                }
+
+                entryCount++;
+                if (entryCount > MAX_ENTRY_COUNT) {
+                    throw new IllegalArgumentException("ZIP archive exceeds maximum allowed source file count (" + MAX_ENTRY_COUNT + ")");
                 }
 
                 Path resolvedPath = targetDir.resolve(entryName).normalize();
