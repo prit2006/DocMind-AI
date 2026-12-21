@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   BookOpen, HelpCircle, FileText, CheckSquare, Clock, Layers,
   Award, Zap, Calendar, TrendingDown, Activity, ArrowLeft, Loader2,
-  CheckCircle, RotateCw, Flag
+  CheckCircle, RotateCw, Flag, Trash2
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -491,7 +491,21 @@ const ExamPrepPage: React.FC = () => {
                   <div key={s.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                     <div className="flex justify-between items-center">
                       <h3 className="font-semibold text-indigo-400">{s.subject} {s.chapter ? `— ${s.chapter}` : ''}</h3>
-                      <span className="text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">{s.difficulty}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs px-2 py-1 rounded-full bg-slate-800 text-slate-300">{s.difficulty}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await examPrepApi.deleteSession(s.id);
+                            setSessions((prev) => prev.filter((item) => item.id !== s.id));
+                            toast.success('Deleted');
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                     <div className="prose prose-invert prose-sm max-w-none">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>{s.generatedContent}</ReactMarkdown>
@@ -534,7 +548,21 @@ const ExamPrepPage: React.FC = () => {
                       <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300">
                         {q.marks} Marks • {q.questionType} • {q.difficulty}
                       </span>
-                      <span className="text-xs text-slate-500">{q.subject}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-500">{q.subject}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await examPrepApi.deleteImportantQuestion(q.id);
+                            setQuestions((prev) => prev.filter((item) => item.id !== q.id));
+                            toast.success('Deleted');
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                     <h4 className="font-medium text-white">{q.questionText}</h4>
                     <p className="text-sm text-slate-300 whitespace-pre-line">{q.answerText}</p>
@@ -560,7 +588,21 @@ const ExamPrepPage: React.FC = () => {
                   .filter((n) => (activeTab === 'lastminute' ? n.noteType === 'LAST_MINUTE' : n.noteType === 'QUICK_REVISION'))
                   .map((n) => (
                     <div key={n.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                      <h3 className="text-lg font-semibold text-indigo-400">{n.title}</h3>
+                      <div className="flex justify-between items-center">
+                        <h3 className="text-lg font-semibold text-indigo-400">{n.title}</h3>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await examPrepApi.deleteRevisionNote(n.id);
+                            setNotes((prev) => prev.filter((item) => item.id !== n.id));
+                            toast.success('Deleted');
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                       <div className="prose prose-invert prose-sm max-w-none">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>{n.content}</ReactMarkdown>
                       </div>
@@ -670,12 +712,27 @@ const ExamPrepPage: React.FC = () => {
                       <h4 className="font-medium text-white">{qz?.title || 'Untitled Quiz'}</h4>
                       <p className="text-xs text-slate-400">{qz?.subject} • {qz?.totalQuestions ?? 0} Qs • {qz?.difficulty}</p>
                     </div>
-                    <button
-                      onClick={() => { setActiveQuiz(qz); setQuizIndex(0); setQuizAnswers({}); setQuizResult(null); }}
-                      className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium"
-                    >
-                      Take Quiz
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => { setActiveQuiz(qz); setQuizIndex(0); setQuizAnswers({}); setQuizResult(null); }}
+                        className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium"
+                      >
+                        Take Quiz
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await examPrepApi.deleteQuiz(qz.id);
+                          setQuizzes((prev) => prev.filter((item) => item.id !== qz.id));
+                          if (activeQuiz?.id === qz.id) setActiveQuiz(null);
+                          toast.success('Deleted');
+                        }}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -796,12 +853,26 @@ const ExamPrepPage: React.FC = () => {
                       <h4 className="font-medium text-white">{mt.title}</h4>
                       <p className="text-xs text-slate-400">{mt.durationMinutes} min • {mt.totalMarks} Marks</p>
                     </div>
-                    <button
-                      onClick={() => handleStartMockTest(mt)}
-                      className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium"
-                    >
-                      Start Test
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleStartMockTest(mt)}
+                        className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium"
+                      >
+                        Start Test
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await examPrepApi.deleteMockTest(mt.id);
+                          setMockTests((prev) => prev.filter((item) => item.id !== mt.id));
+                          toast.success('Deleted');
+                        }}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -880,13 +951,28 @@ const ExamPrepPage: React.FC = () => {
                       <h4 className="font-medium text-white">{dk?.title || 'Flashcard Deck'}</h4>
                       <p className="text-xs text-slate-400">{dk?.cards?.length || 0} cards</p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => { setActiveDeck(dk); setCardIndex(0); setFlipped(false); }}
-                      className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium cursor-pointer"
-                    >
-                      Study
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => { setActiveDeck(dk); setCardIndex(0); setFlipped(false); }}
+                        className="px-3 py-1.5 bg-indigo-600 rounded-lg text-xs font-medium cursor-pointer"
+                      >
+                        Study
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await examPrepApi.deleteFlashcardDeck(dk.id);
+                          setDecks((prev) => prev.filter((item) => item.id !== dk.id));
+                          if (activeDeck?.id === dk.id) setActiveDeck(null);
+                          toast.success('Deleted');
+                        }}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -936,7 +1022,21 @@ const ExamPrepPage: React.FC = () => {
                       <span className="text-sm font-bold text-indigo-400">
                         AI-Based Estimated Marks: {ev.estimatedMarks} / {ev.maxMarks}
                       </span>
-                      <span className="text-xs text-slate-500">{ev.subject}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-500">{ev.subject}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await examPrepApi.deleteEvaluation(ev.id);
+                            setEvaluations((prev) => prev.filter((item) => item.id !== ev.id));
+                            toast.success('Deleted');
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                     <p className="text-sm text-slate-300">{ev.feedback}</p>
                     {ev.improvements && <p className="text-xs text-amber-300">Improvements: {ev.improvements}</p>}
@@ -977,46 +1077,31 @@ const ExamPrepPage: React.FC = () => {
               </form>
 
               <div className="space-y-4">
-                {plans.filter(Boolean).length === 0 ? (
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
-                    No study plans yet. Fill in Subject above, Plan Title, Exam Date, and Topic, then click Create Plan.
-                  </div>
-                ) : (
-                  plans.filter(Boolean).map((p) => (
-                    <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                      <div className="flex justify-between">
-                        <h3 className="font-semibold text-white">{p.title} ({p.subject})</h3>
-                        <span className="text-xs text-slate-400">Exam: {p.examDate}</span>
-                      </div>
-                      <div className="space-y-2">
-                        {(p.tasks || []).length === 0 ? (
-                          <p className="text-xs text-slate-500">No tasks added to this plan.</p>
-                        ) : (
-                          (p.tasks || []).map((t: any) => (
-                            <label key={t.id} className="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={!!t.completed}
-                                onChange={async (e) => {
-                                  const checked = e.target.checked;
-                                  try {
-                                    await examPrepApi.toggleStudyTask(t.id, checked);
-                                    loadTabData('planner');
-                                  } catch {
-                                    toast.error('Failed to update task');
-                                  }
-                                }}
-                              />
-                              <span className={t.completed ? 'line-through text-slate-500' : ''}>
-                                {t.chapter}: {t.topic}
-                              </span>
-                            </label>
-                          ))
-                        )}
-                      </div>
+                {plans.map((p) => (
+                  <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <div className="flex justify-between">
+                      <h3 className="font-semibold text-white">{p.title} ({p.subject})</h3>
+                      <span className="text-xs text-slate-400">Exam: {p.examDate}</span>
                     </div>
-                  ))
-                )}
+                    <div className="space-y-2">
+                      {(p.tasks || []).map((t: any) => (
+                        <label key={t.id} className="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={t.completed}
+                            onChange={async (e) => {
+                              await examPrepApi.toggleStudyTask(t.id, e.target.checked);
+                              loadTabData('planner');
+                            }}
+                          />
+                          <span className={t.completed ? 'line-through text-slate-500' : ''}>
+                            {t.chapter}: {t.topic}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -1082,7 +1167,21 @@ const ExamPrepPage: React.FC = () => {
                       <CheckCircle className="w-4 h-4 text-indigo-400" />
                       <span>{a.activityTitle}</span>
                     </div>
-                    <span className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-slate-400">{new Date(a.createdAt).toLocaleString()}</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await examPrepApi.deleteActivity(a.id);
+                          setActivities((prev) => prev.filter((item) => item.id !== a.id));
+                          toast.success('Deleted');
+                        }}
+                        className="p-1 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

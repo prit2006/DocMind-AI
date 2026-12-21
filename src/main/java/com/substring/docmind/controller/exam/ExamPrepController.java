@@ -37,6 +37,14 @@ public class ExamPrepController {
     private final QuizAttemptRepository quizAttemptRepository;
     private final MockTestAttemptRepository mockTestAttemptRepository;
     private final StudyTaskRepository studyTaskRepository;
+    private final ExamPreparationSessionRepository sessionRepository;
+    private final ImportantQuestionRepository questionRepository;
+    private final RevisionNoteRepository noteRepository;
+    private final QuizRepository quizRepository;
+    private final MockTestRepository mockTestRepository;
+    private final FlashcardDeckRepository flashcardDeckRepository;
+    private final AnswerEvaluationRepository evaluationRepository;
+    private final StudyPlanRepository studyPlanRepository;
 
     private User currentUser(Authentication auth) {
         return (User) auth.getPrincipal();
@@ -343,5 +351,60 @@ public class ExamPrepController {
                 "averageMockTestScore", mockTestAttemptRepository.findAveragePercentageByUser(user),
                 "completedStudyTasks", studyTaskRepository.countByStudyPlanUserAndCompletedTrue(user)
         ));
+    }
+
+    // --- Delete Endpoints (User-Scoped) ---
+    @DeleteMapping("/sessions/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteSession(@PathVariable Long id, Authentication auth) {
+        sessionRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(sessionRepository::delete);
+        return ok("Session deleted", null);
+    }
+
+    @DeleteMapping("/important-questions/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteImportantQuestion(@PathVariable Long id, Authentication auth) {
+        questionRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(questionRepository::delete);
+        return ok("Question deleted", null);
+    }
+
+    @DeleteMapping("/revision-notes/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteRevisionNote(@PathVariable Long id, Authentication auth) {
+        noteRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(noteRepository::delete);
+        return ok("Revision note deleted", null);
+    }
+
+    @DeleteMapping("/quizzes/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteQuiz(@PathVariable Long id, Authentication auth) {
+        quizRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(quizRepository::delete);
+        return ok("Quiz deleted", null);
+    }
+
+    @DeleteMapping("/mock-tests/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteMockTest(@PathVariable Long id, Authentication auth) {
+        mockTestRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(mockTestRepository::delete);
+        return ok("Mock test deleted", null);
+    }
+
+    @DeleteMapping("/flashcards/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteFlashcardDeck(@PathVariable Long id, Authentication auth) {
+        flashcardDeckRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(flashcardDeckRepository::delete);
+        return ok("Flashcard deck deleted", null);
+    }
+
+    @DeleteMapping("/evaluations/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteEvaluation(@PathVariable Long id, Authentication auth) {
+        evaluationRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(evaluationRepository::delete);
+        return ok("Evaluation deleted", null);
+    }
+
+    @DeleteMapping("/study-plans/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteStudyPlan(@PathVariable Long id, Authentication auth) {
+        studyPlanRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(studyPlanRepository::delete);
+        return ok("Study plan deleted", null);
+    }
+
+    @DeleteMapping("/activities/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteActivity(@PathVariable Long id, Authentication auth) {
+        activityRepository.findByIdAndUser(id, currentUser(auth)).ifPresent(activityRepository::delete);
+        return ok("Activity deleted", null);
     }
 }

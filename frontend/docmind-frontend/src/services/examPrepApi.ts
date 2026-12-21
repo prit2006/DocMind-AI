@@ -99,6 +99,17 @@ export const examPrepApi = {
 
   // J. Weak Topics
   getWeakTopics: async () => (await api.get('/exam-prep/weak-topics')).data,
+
+  // Delete endpoints
+  deleteSession: async (id: number) => (await api.delete(`/exam-prep/sessions/${id}`)).data,
+  deleteImportantQuestion: async (id: number) => (await api.delete(`/exam-prep/important-questions/${id}`)).data,
+  deleteRevisionNote: async (id: number) => (await api.delete(`/exam-prep/revision-notes/${id}`)).data,
+  deleteQuiz: async (id: number) => (await api.delete(`/exam-prep/quizzes/${id}`)).data,
+  deleteMockTest: async (id: number) => (await api.delete(`/exam-prep/mock-tests/${id}`)).data,
+  deleteFlashcardDeck: async (id: number) => (await api.delete(`/exam-prep/flashcards/${id}`)).data,
+  deleteEvaluation: async (id: number) => (await api.delete(`/exam-prep/evaluations/${id}`)).data,
+  deleteStudyPlan: async (id: number) => (await api.delete(`/exam-prep/study-plans/${id}`)).data,
+  deleteActivity: async (id: number) => (await api.delete(`/exam-prep/activities/${id}`)).data,
 };
 
 export const adminExamApi = {
