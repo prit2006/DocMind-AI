@@ -153,6 +153,9 @@ const ExamPrepPage: React.FC = () => {
     loadTabData(tab);
   };
 
+  const confirmDelete = () =>
+    window.confirm("Are you sure you want to delete this? You can't get this item back.");
+
   const requireSubject = () => {
     if (!subject.trim()) {
       toast.error('Please enter a subject');
@@ -411,11 +414,10 @@ const ExamPrepPage: React.FC = () => {
             <button
               key={t.key}
               onClick={() => handleTabChange(t.key)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
-                activeTab === t.key
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
-                  : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-              }`}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${activeTab === t.key
+                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20'
+                : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                }`}
             >
               {t.icon}
               {t.label}
@@ -496,6 +498,7 @@ const ExamPrepPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={async () => {
+                            if (!confirmDelete()) return;
                             await examPrepApi.deleteSession(s.id);
                             setSessions((prev) => prev.filter((item) => item.id !== s.id));
                             toast.success('Deleted');
@@ -553,6 +556,7 @@ const ExamPrepPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={async () => {
+                            if (!confirmDelete()) return;
                             await examPrepApi.deleteImportantQuestion(q.id);
                             setQuestions((prev) => prev.filter((item) => item.id !== q.id));
                             toast.success('Deleted');
@@ -593,6 +597,7 @@ const ExamPrepPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={async () => {
+                            if (!confirmDelete()) return;
                             await examPrepApi.deleteRevisionNote(n.id);
                             setNotes((prev) => prev.filter((item) => item.id !== n.id));
                             toast.success('Deleted');
@@ -656,11 +661,10 @@ const ExamPrepPage: React.FC = () => {
                             <button
                               key={idx}
                               onClick={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                              className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition ${
-                                quizAnswers[q.id] === idx
-                                  ? 'bg-indigo-600/20 border-indigo-500 text-white'
-                                  : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:bg-slate-800'
-                              }`}
+                              className={`w-full text-left px-4 py-3 rounded-xl border text-sm transition ${quizAnswers[q.id] === idx
+                                ? 'bg-indigo-600/20 border-indigo-500 text-white'
+                                : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:bg-slate-800'
+                                }`}
                             >
                               {opt}
                             </button>
@@ -722,6 +726,7 @@ const ExamPrepPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={async () => {
+                          if (!confirmDelete()) return;
                           await examPrepApi.deleteQuiz(qz.id);
                           setQuizzes((prev) => prev.filter((item) => item.id !== qz.id));
                           if (activeQuiz?.id === qz.id) setActiveQuiz(null);
@@ -786,11 +791,10 @@ const ExamPrepPage: React.FC = () => {
                                 onClick={() =>
                                   setMockAnswers((p) => ({ ...p, [q.index]: { ...ans, selectedOptionIndex: idx } }))
                                 }
-                                className={`w-full text-left px-4 py-2.5 rounded-xl border text-sm ${
-                                  ans.selectedOptionIndex === idx
-                                    ? 'bg-indigo-600/20 border-indigo-500 text-white'
-                                    : 'bg-slate-800/60 border-slate-700 text-slate-300'
-                                }`}
+                                className={`w-full text-left px-4 py-2.5 rounded-xl border text-sm ${ans.selectedOptionIndex === idx
+                                  ? 'bg-indigo-600/20 border-indigo-500 text-white'
+                                  : 'bg-slate-800/60 border-slate-700 text-slate-300'
+                                  }`}
                               >
                                 {opt}
                               </button>
@@ -863,6 +867,7 @@ const ExamPrepPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={async () => {
+                          if (!confirmDelete()) return;
                           await examPrepApi.deleteMockTest(mt.id);
                           setMockTests((prev) => prev.filter((item) => item.id !== mt.id));
                           toast.success('Deleted');
@@ -962,6 +967,7 @@ const ExamPrepPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={async () => {
+                          if (!confirmDelete()) return;
                           await examPrepApi.deleteFlashcardDeck(dk.id);
                           setDecks((prev) => prev.filter((item) => item.id !== dk.id));
                           if (activeDeck?.id === dk.id) setActiveDeck(null);
@@ -1027,6 +1033,7 @@ const ExamPrepPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={async () => {
+                            if (!confirmDelete()) return;
                             await examPrepApi.deleteEvaluation(ev.id);
                             setEvaluations((prev) => prev.filter((item) => item.id !== ev.id));
                             toast.success('Deleted');
@@ -1079,9 +1086,24 @@ const ExamPrepPage: React.FC = () => {
               <div className="space-y-4">
                 {plans.map((p) => (
                   <div key={p.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-                    <div className="flex justify-between">
+                    <div className="flex justify-between items-center">
                       <h3 className="font-semibold text-white">{p.title} ({p.subject})</h3>
-                      <span className="text-xs text-slate-400">Exam: {p.examDate}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-400">Exam: {p.examDate}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (!confirmDelete()) return;
+                            await examPrepApi.deleteStudyPlan(p.id);
+                            setPlans((prev) => prev.filter((item) => item.id !== p.id));
+                            toast.success('Deleted');
+                          }}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </div>
                     <div className="space-y-2">
                       {(p.tasks || []).map((t: any) => (
@@ -1172,6 +1194,7 @@ const ExamPrepPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={async () => {
+                          if (!confirmDelete()) return;
                           await examPrepApi.deleteActivity(a.id);
                           setActivities((prev) => prev.filter((item) => item.id !== a.id));
                           toast.success('Deleted');
