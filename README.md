@@ -70,6 +70,35 @@ DocMind AI includes a full-stack **Exam Preparation Suite** (`/exam-prep`) and *
 ### Admin Features (`/admin/exam-activity`)
 - **Exam Activity Management**: Overview statistics, searchable student activity table, individual student detail modal, and subject/topic analytics.
 
+## Project Code Visualizer
+
+DocMind AI includes a full-stack **Project Code Visualizer** (`/project-visualizer`) and **Admin Project Analytics** (`/admin/project-analytics`) module that analyzes entire software projects using **static AST analysis** (zero Gemini dependency for graph generation) and renders interactive function/method call graphs.
+
+### Key Capabilities
+- **Project Upload & GitHub Import**:
+  - Upload a `.zip` archive (up to 50 MB) or paste any public **GitHub repository URL** (`https://github.com/<owner>/<repo>`) to automatically download and extract the `main` or `master` branch.
+  - Secure extraction in `ProjectStorageService` prevents **Zip Slip** path traversal, **ZIP bombs** (150 MB uncompressed / 5,000 source-file cap), and automatically ignores `node_modules`, `target`, `build`, `dist`, `.git`, `.idea`, and binary/dependency files.
+- **Modular Static Code Analysis Engine**:
+  - **Java (`JavaLanguageAnalyzer`)**: Powered by **JavaParser + JavaSymbolSolver**; extracts classes, interfaces, constructors, methods, line numbers, component types (`CONTROLLER`, `SERVICE`, `REPOSITORY`, `UTILITY`, `OTHER`), overloaded methods, circular calls, and cross-file method invocations.
+  - **TypeScript & JavaScript (`TsJsLanguageAnalyzer`)**: Extracts functions, arrow functions, class methods, imports, and function/method invocations across `.ts`, `.tsx`, `.js`, and `.jsx` files.
+- **Interactive Directed Call Graph UI (`/project-visualizer`)**:
+  - Built with **React Flow (`@xyflow/react`)** and **Dagre (`@dagrejs/dagre`)** auto-layout.
+  - Color-coded nodes by architectural layer (Controller, Service, Repository, Utility, Function) with incoming/outgoing call counts.
+  - Supports zoom, pan, drag, fit-to-screen, search by function/class name, filtering by language/class/file, **Isolate Connected** mode, and a side panel displaying callers, callees, and source snippets.
+- **Optional Token-Optimized Gemini AI Explanations**:
+  - Triggered only on demand via **Explain with AI** in the function details panel (`FUNCTION`, `CLASS`, `FLOW`, `ARCHITECTURE` modes).
+  - Sends only the selected function's minimal snippet and immediate caller/callee context, caches explanations in PostgreSQL, logs token usage in `GeminiUsageLog`, and degrades gracefully if Gemini is unavailable.
+- **User Isolation & Admin Analytics (`/admin/project-analytics`)**:
+  - Every user's projects, analyses, and graphs are strictly isolated by `user_id`.
+  - Admins can view global metrics (registered users, uploaded/analyzed projects, detected functions, call relationships, analysis failures, Gemini requests/tokens), search users, inspect per-user project history, and open any user's call graph in **read-only mode**.
+
+### Database Entities
+- `CodeProject`, `ProjectAnalysis`, `CodeFunction`, `FunctionCall`, `ProjectAnalysisActivity`, `GeminiUsageLog`
+
+### REST API Endpoints
+- **User APIs (`/api/v1/projects`)**: `POST /upload`, `POST /import-github`, `GET /`, `GET /{projectId}`, `DELETE /{projectId}`, `POST /{projectId}/analyze`, `GET /{projectId}/analysis`, `GET /{projectId}/graph`, `GET /{projectId}/functions`, `GET /{projectId}/functions/{functionId}`, `POST /{projectId}/functions/{functionId}/explain`
+- **Admin APIs (`/api/v1/admin/project-analytics`)**: `GET /overview`, `GET /users`, `GET /users/{userId}`, `GET /projects`, `GET /projects/{projectId}/graph`, `GET /activity`
+
 ## Project Structure
 
 ```
