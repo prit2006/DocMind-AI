@@ -2,6 +2,7 @@ package com.substring.docmind.controller.visualizer;
 
 import com.substring.docmind.dto.ApiResponse;
 import com.substring.docmind.dto.visualizer.*;
+import com.substring.docmind.entity.User;
 import com.substring.docmind.service.visualizer.ProjectAnalysisService;
 import com.substring.docmind.service.visualizer.ProjectGeminiService;
 import com.substring.docmind.service.visualizer.ProjectManagementService;
@@ -28,6 +29,13 @@ public class ProjectVisualizerController {
     private final ProjectAnalysisService projectAnalysisService;
     private final ProjectGeminiService projectGeminiService;
 
+    private String getUsername(Authentication authentication) {
+        if (authentication.getPrincipal() instanceof User u) {
+            return u.getUsername();
+        }
+        return getUsername(authentication);
+    }
+
     private <T> ResponseEntity<ApiResponse<T>> ok(String message, T data) {
         return ResponseEntity.ok(ApiResponse.<T>builder()
                 .success(true)
@@ -47,7 +55,7 @@ public class ProjectVisualizerController {
             Authentication authentication
     ) {
         CodeProjectDto dto = projectManagementService.uploadProject(
-                file, projectName, description, projectId, authentication.getName()
+                file, projectName, description, projectId, getUsername(authentication)
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.<CodeProjectDto>builder()
                 .success(true)
@@ -60,7 +68,7 @@ public class ProjectVisualizerController {
     @GetMapping
     @Operation(summary = "Get current user's projects and dashboard stats")
     public ResponseEntity<ApiResponse<ProjectDashboardDto>> getProjects(Authentication authentication) {
-        return ok("Projects fetched successfully", projectManagementService.getUserDashboard(authentication.getName()));
+        return ok("Projects fetched successfully", projectManagementService.getUserDashboard(getUsername(authentication)));
     }
 
     @GetMapping("/{projectId}")
@@ -69,7 +77,7 @@ public class ProjectVisualizerController {
             @PathVariable Long projectId,
             Authentication authentication
     ) {
-        return ok("Project fetched successfully", projectManagementService.getProject(projectId, authentication.getName()));
+        return ok("Project fetched successfully", projectManagementService.getProject(projectId, getUsername(authentication)));
     }
 
     @DeleteMapping("/{projectId}")
@@ -78,7 +86,7 @@ public class ProjectVisualizerController {
             @PathVariable Long projectId,
             Authentication authentication
     ) {
-        projectManagementService.deleteProject(projectId, authentication.getName());
+        projectManagementService.deleteProject(projectId, getUsername(authentication));
         return ok("Project deleted successfully", null);
     }
 
@@ -89,7 +97,7 @@ public class ProjectVisualizerController {
             Authentication authentication
     ) {
         return ok("Project analyzed successfully",
-                projectAnalysisService.analyzeProject(projectId, authentication.getName()));
+                projectAnalysisService.analyzeProject(projectId, getUsername(authentication)));
     }
 
     @GetMapping("/{projectId}/analysis")
@@ -99,7 +107,7 @@ public class ProjectVisualizerController {
             Authentication authentication
     ) {
         return ok("Analysis fetched successfully",
-                projectAnalysisService.getLatestAnalysis(projectId, authentication.getName()));
+                projectAnalysisService.getLatestAnalysis(projectId, getUsername(authentication)));
     }
 
     @GetMapping("/{projectId}/graph")
@@ -115,7 +123,7 @@ public class ProjectVisualizerController {
     ) {
         return ok("Project graph fetched successfully",
                 projectAnalysisService.getProjectGraph(
-                        projectId, authentication.getName(), language, filePath, className, packageName, search));
+                        projectId, getUsername(authentication), language, filePath, className, packageName, search));
     }
 
     @GetMapping("/{projectId}/functions")
@@ -126,7 +134,7 @@ public class ProjectVisualizerController {
             Authentication authentication
     ) {
         return ok("Functions fetched successfully",
-                projectAnalysisService.getFunctions(projectId, authentication.getName(), search));
+                projectAnalysisService.getFunctions(projectId, getUsername(authentication), search));
     }
 
     @GetMapping("/{projectId}/functions/{functionId}")
@@ -137,7 +145,7 @@ public class ProjectVisualizerController {
             Authentication authentication
     ) {
         return ok("Function details fetched successfully",
-                projectAnalysisService.getFunctionDetails(projectId, functionId, authentication.getName()));
+                projectAnalysisService.getFunctionDetails(projectId, functionId, getUsername(authentication)));
     }
 
     @PostMapping("/{projectId}/functions/{functionId}/explain")
@@ -149,6 +157,6 @@ public class ProjectVisualizerController {
             Authentication authentication
     ) {
         return ok("Explanation generated successfully",
-                projectGeminiService.explain(projectId, functionId, request, authentication.getName()));
+                projectGeminiService.explain(projectId, functionId, request, getUsername(authentication)));
     }
 }
