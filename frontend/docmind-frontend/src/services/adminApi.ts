@@ -71,4 +71,8 @@ export const adminApi = {
   deleteDocument: async (documentId: string): Promise<void> => {
     await api.delete(`/admin/documents/${documentId}`);
   },
+  chat: async (question: string): Promise<string> => {
+    const res = await api.post<{ answer: string }>('/admin/chat', { question });
+    return res.data.answer;
+  },
 };

@@ -50,6 +50,14 @@ const Dashboard: React.FC = () => {
   );
 };
 
+const HomeRoute: React.FC = () => {
+  const user = useAuthStore((state) => state.user);
+  if (user?.role === 'ADMIN') {
+    return <AdminDashboard />;
+  }
+  return <Dashboard />;
+};
+
 const App: React.FC = () => {
   return (
     <ErrorBoundary>
@@ -61,7 +69,7 @@ const App: React.FC = () => {
 
         {/* Protected Application Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Dashboard />} />
+          <Route path="/" element={<HomeRoute />} />
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/*" element={<Navigate to="/" replace />} />
         </Route>
